@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@lizuz/mini-app-types@1.0.9'
