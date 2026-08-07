@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { Menu, ChevronLeft } from "lucide-vue-next";
 import type {
   DriverLicense,
@@ -21,12 +22,15 @@ import TabDownload from "../TabDownload.vue";
 import TabContacts from "../TabContacts.vue";
 import TabBiometric from "../TabBiometric.vue";
 
-const props = defineProps<{ initialPath?: string }>();
+const route = useRoute();
+const router = useRouter();
 
 const { sdk, user } = usePlatformSDK();
 const { theme } = useAppearance();
 
-const activeTab = ref<TabId>((props.initialPath as TabId) || "home");
+const activeTab = computed<TabId>(
+  () => (route.params.tab as TabId) || "home",
+);
 const sidebarOpen = ref(true);
 
 const loading = ref(false);
@@ -88,8 +92,7 @@ const webBiometricError = ref<string | null>(null);
 const userName = () => user.value?.name ?? user.value?.fullName ?? "Guest";
 
 function handleTabChange(tab: TabId) {
-  activeTab.value = tab;
-  window.location.hash = tab;
+  void router.push(`/${tab}`);
 }
 
 async function handleHttpGet() {
@@ -725,14 +728,6 @@ async function handleAuthenticateBiometricWeb() {
     webBiometricLoading.value = false;
   }
 }
-
-function onHashChange() {
-  const hash = window.location.hash.slice(1) as TabId;
-  if (hash && hash !== activeTab.value) activeTab.value = hash;
-}
-
-onMounted(() => window.addEventListener("hashchange", onHashChange));
-onBeforeUnmount(() => window.removeEventListener("hashchange", onHashChange));
 </script>
 
 <template>
@@ -782,7 +777,7 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", onHashChange));
       <div class="pt-2">
         <TabHome
           v-if="activeTab === 'home'"
-          @navigate="(tab: TabId) => (activeTab = tab)"
+          @navigate="handleTabChange"
         />
         <TabTestApi
           v-else-if="activeTab === 'test-api'"
