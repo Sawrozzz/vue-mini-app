@@ -1,12 +1,29 @@
 import "./index.css";
 import { createApp } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
 import App from "./App.vue";
+import MiniApp from "./components/MiniApp/MiniApp.vue";
+
+export const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [
+    {
+      path: "/:tab?",
+      component: MiniApp,
+    },
+  ],
+});
 
 export function mount(
   container: HTMLElement,
   runtime?: { initialPath?: string },
 ) {
-  const app = createApp(App, { initialPath: runtime?.initialPath });
+  if (runtime?.initialPath) {
+    void router.replace(`/${String(runtime.initialPath).replace(/^\/+/, "")}`);
+  }
+
+  const app = createApp(App);
+  app.use(router);
   app.mount(container);
   (container as any).__vue_app__ = app;
 

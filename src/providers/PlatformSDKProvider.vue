@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, provide, ref } from "vue";
+import { defineComponent, h, onBeforeUnmount, onMounted, provide, ref } from "vue";
 import { SDK_CONTEXT_KEY } from "../context/sdkContext";
 import { retry } from "../utils/retry";
 import LoadError from "../components/LoadError.vue";
+import { useHostRouter } from "../composables/useHostRouter";
 
 type Phase = "loading" | "ready" | "error";
 
@@ -13,6 +14,19 @@ const isReady = ref(false);
 const error = ref<Error | null>(null);
 
 provide(SDK_CONTEXT_KEY, { sdk, user, isReady, error });
+
+/**
+ * Bridge component that runs host-router wiring as a child of the
+ * provider so it can inject the SDK context (inject can't see the
+ * provider's own provide).
+ */
+const HostRouterBridge = defineComponent({
+  name: "HostRouterBridge",
+  setup(_, { slots }) {
+    useHostRouter();
+    return () => slots.default?.();
+  },
+});
 
 function getSDK() {
   const instance = window.__GSA_SDK__ ?? null;
@@ -59,5 +73,7 @@ onBeforeUnmount(() => controller.abort());
     />
     <p class="text-sm text-ink-500">Connecting to platform...</p>
   </div>
-  <slot v-else />
+  <HostRouterBridge v-else>
+    <slot />
+  </HostRouterBridge>
 </template>
