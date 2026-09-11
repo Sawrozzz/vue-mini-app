@@ -1,9 +1,9 @@
 <template>
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-canvas/70 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-white/70 backdrop-blur-sm"
   >
     <div
-      class="h-9 w-9 animate-spin rounded-full border-2 border-ink-200 border-t-brand-500"
+      class="h-10 w-10 animate-spin rounded-full border-4 border-gray-300 border-t-blue-600"
     />
   </div>
 </template>

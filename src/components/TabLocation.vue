@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { Compass, Globe, Cpu } from "lucide-vue-next";
-import PageHeader from "./PageHeader.vue";
-import LocationCard from "./cards/LocationCard.vue";
+import { Compass, Cpu, Globe } from "lucide-vue-next";
+import TabLocationCard from "./TabLocationCard.vue";
 
 defineProps<{
   loadLocation: boolean;
@@ -10,44 +9,49 @@ defineProps<{
   loadBrowserLocation: boolean;
   browserLocation: SdkDeviceLocationResult | null;
   browserError: string | null;
-}>();
-
-const emit = defineEmits<{
-  (e: "viewSdkLocation"): void;
-  (e: "viewBrowserLocation"): void;
+  onViewSdkLocation: () => void;
+  onViewBrowserLocation: () => void;
 }>();
 </script>
 
 <template>
-  <div class="min-h-full px-6 py-8 md:px-10 md:py-12">
-    <div class="mx-auto max-w-4xl">
-      <PageHeader
-        :icon="Compass"
-        label="Location Services"
-        title="Your Location"
-        subtitle="View and manage your current location data"
-      />
+  <div class="min-h-full p-6 md:p-10 lg:p-14 flex items-center justify-center">
+    <div class="max-w-4xl w-full">
+      <div class="text-center mb-10">
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-50 border border-emerald-100 rounded-full text-emerald-600 text-xs font-medium mb-4"
+        >
+          <Compass :size="14" />
+          Location Services
+        </div>
+        <h1 class="text-3xl font-bold text-slate-800">Your Location</h1>
+        <p class="text-slate-400 text-sm mt-2">
+          View and manage your current location data
+        </p>
+      </div>
 
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <LocationCard
-          title="With SDK"
-          :icon="Cpu"
-          accent="brand"
-          :location="location"
-          :is-loading="loadLocation"
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <TabLocationCard
+          color="emerald"
           :error="sdkError"
-          @view="emit('viewSdkLocation')"
-        />
+          :is-loading="loadLocation"
+          :location="location"
+          :on-view="onViewSdkLocation"
+          title="WITH SDK"
+        >
+          <template #icon><Cpu :size="14" /></template>
+        </TabLocationCard>
 
-        <LocationCard
-          title="Without SDK"
-          :icon="Globe"
-          accent="neutral"
-          :location="browserLocation"
-          :is-loading="loadBrowserLocation"
+        <TabLocationCard
+          color="indigo"
           :error="browserError || ''"
-          @view="emit('viewBrowserLocation')"
-        />
+          :is-loading="loadBrowserLocation"
+          :location="browserLocation"
+          :on-view="onViewBrowserLocation"
+          title="WITHOUT SDK"
+        >
+          <template #icon><Globe :size="14" /></template>
+        </TabLocationCard>
       </div>
     </div>
   </div>

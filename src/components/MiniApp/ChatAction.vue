@@ -1,37 +1,37 @@
 <script setup lang="ts">
-import { MessageCircle } from "lucide-vue-next";
-
 defineProps<{
   navLoading: boolean;
   navResult: string;
+  onNavigate: () => void;
 }>();
-
-const emit = defineEmits<{ (e: "navigate"): void }>();
 </script>
 
 <template>
-  <div class="surface space-y-4 p-5">
+  <div
+    class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm"
+  >
     <button
+      class="bg-blue-600 text-white px-6 py-3.5 rounded-xl font-semibold text-sm hover:bg-blue-700 disabled:opacity-50 w-full transition shadow-md shadow-blue-500/10 flex items-center justify-center gap-2"
       :disabled="navLoading"
-      class="btn btn-brand w-full"
-      @click="emit('navigate')"
+      type="button"
+      @click="onNavigate"
     >
       <template v-if="navLoading">Processing...</template>
       <template v-else>
-        <MessageCircle :size="15" />
-        Chat With AI
+        <span>🤖</span>
+        <span>Chat With AI</span>
       </template>
     </button>
 
     <pre
       v-if="navResult"
-      :class="[
-        'max-h-40 overflow-auto rounded-lg border px-3.5 py-3 text-left font-mono text-[11px]',
+      :class="`text-left font-mono text-[11px] p-4 rounded-xl overflow-auto max-h-40 border ${
         navResult.startsWith('Error')
-          ? 'border-red-100 bg-red-50 text-red-700'
-          : 'border-brand-100 bg-brand-50 text-brand-700',
-      ]"
-      >{{ navResult }}</pre
+          ? 'bg-rose-50 text-rose-700 border-rose-100'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-100'
+      }`"
+    >
+{{ navResult }}</pre
     >
   </div>
 </template>

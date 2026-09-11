@@ -1,57 +1,57 @@
 <script setup lang="ts">
-import { Image, FolderOpen, Upload } from "lucide-vue-next";
-import PageHeader from "./PageHeader.vue";
-import ImageCard from "./cards/ImageCard.vue";
+import { FolderOpen, Image, Upload } from "lucide-vue-next";
+import TabGalleryCard from "./TabGalleryCard.vue";
 
 defineProps<{
   gallery: SdkFileModule[] | null;
   galleryLoading: boolean;
   galleryError: string | null;
+  onOpenGallery: () => void;
   webImages: SdkFileModule[] | null;
   webImagesLoading: boolean;
   webImagesError: string | null;
-}>();
-
-const emit = defineEmits<{
-  (e: "openGallery"): void;
-  (e: "uploadWebImages"): void;
+  onUploadWebImages: () => void;
 }>();
 </script>
 
 <template>
-  <div class="min-h-full px-6 py-8 md:px-10 md:py-12">
-    <div class="mx-auto max-w-4xl">
-      <PageHeader
-        :icon="Image"
-        label="Gallery"
-        title="Gallery"
-        subtitle="Browse your captured images"
-      />
+  <div class="min-h-full p-6 md:p-10 lg:p-14">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-violet-50 border border-violet-100 rounded-full text-violet-600 text-xs font-medium mb-4">
+          <Image :size="14" />
+          Gallery
+        </div>
+        <h1 class="text-3xl font-bold text-slate-800">Gallery</h1>
+        <p class="text-slate-400 text-sm mt-2">Browse your captured images</p>
+      </div>
 
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <ImageCard
-          title="With SDK"
-          :icon="FolderOpen"
-          accent="brand"
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <TabGalleryCard
+          title="WITH SDK"
+          color="violet"
           :images="gallery"
           :is-loading="galleryLoading"
           :error="galleryError"
+          :on-action="onOpenGallery"
           action-label="Open Gallery"
-          :action-icon="FolderOpen"
-          @action="emit('openGallery')"
-        />
+        >
+          <template #icon><FolderOpen :size="14" /></template>
+          <template #action-icon><FolderOpen :size="16" /></template>
+        </TabGalleryCard>
 
-        <ImageCard
-          title="Without SDK"
-          :icon="Upload"
-          accent="neutral"
+        <TabGalleryCard
+          title="WITHOUT SDK"
+          color="rose"
           :images="webImages"
           :is-loading="webImagesLoading"
           :error="webImagesError"
+          :on-action="onUploadWebImages"
           action-label="Upload Images"
-          :action-icon="Upload"
-          @action="emit('uploadWebImages')"
-        />
+        >
+          <template #icon><Upload :size="14" /></template>
+          <template #action-icon><Upload :size="16" /></template>
+        </TabGalleryCard>
       </div>
     </div>
   </div>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IdCard } from "lucide-vue-next";
 import type { DriverLicense } from "../../types";
 import { useAppearance } from "../../composables/useAppearance";
 import { useT } from "../../composables/useT";
@@ -15,37 +14,46 @@ const { language, t } = useT();
 
 <template>
   <div
-    class="flex items-center justify-between border-b border-line bg-white px-6 py-4"
+    class="bg-slate-900 px-6 py-5 text-white flex items-center justify-between"
   >
     <div class="flex items-center gap-3">
       <div
-        class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600"
+        class="bg-slate-800 p-2.5 rounded-xl text-xl border border-slate-700"
       >
-        <IdCard :size="20" />
+        🪪
       </div>
       <div>
-        <h1 class="text-sm font-semibold tracking-tight text-ink-900">
+        <h1
+          class="text-sm font-semibold tracking-wide uppercase text-slate-400"
+        >
           {{ t("app.title") }}
         </h1>
-        <p class="text-xs text-ink-500">
+        <p class="text-xs text-slate-500">
           {{ t("app.greeting", { name: userName }) }}
         </p>
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <span class="chip border-line bg-ink-50 text-ink-600">{{ language }}</span>
-      <span class="chip border-line bg-ink-50 text-ink-600">{{ theme.mode }}</span>
       <span
-        v-if="license"
-        :class="[
-          'chip',
-          license.status === 'Active'
-            ? 'border-brand-100 bg-brand-50 text-brand-700'
-            : 'border-red-100 bg-red-50 text-red-600',
-        ]"
+        class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300"
       >
-        {{ license.status }}
+        {{ language }}
+      </span>
+      <span
+        class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300"
+      >
+        {{ theme.mode }}
       </span>
     </div>
+    <span
+      v-if="license"
+      :class="`px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${
+        license.status === 'Active'
+          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+          : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+      }`"
+    >
+      ● {{ license.status }}
+    </span>
   </div>
 </template>

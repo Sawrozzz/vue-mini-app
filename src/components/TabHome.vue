@@ -1,110 +1,141 @@
 <script setup lang="ts">
-import {
-  FileText,
-  MessageCircle,
-  MapPin,
-  Camera,
-  ArrowRight,
-  Leaf,
-} from "lucide-vue-next";
 import type { Component } from "vue";
-import type { TabId } from "../types";
+import {
+  ArrowRight,
+  Camera,
+  FileText,
+  MapPin,
+  MessageCircle,
+  Sparkles,
+  Zap,
+} from "lucide-vue-next";
+import { RouterLink } from "vue-router";
 import { useT } from "../composables/useT";
 
-const emit = defineEmits<{ (e: "navigate", tab: TabId): void }>();
+const features: {
+  icon: Component;
+  key: string;
+  gradient: string;
+  path: string;
+}[] = [
+  {
+    icon: FileText,
+    key: "testApi",
+    gradient: "from-blue-500 to-cyan-500",
+    path: "/test-api",
+  },
+  {
+    icon: MessageCircle,
+    key: "chat",
+    gradient: "from-purple-500 to-pink-500",
+    path: "/chat",
+  },
+  {
+    icon: MapPin,
+    key: "location",
+    gradient: "from-emerald-500 to-teal-500",
+    path: "/location",
+  },
+  {
+    icon: Camera,
+    key: "camera",
+    gradient: "from-amber-500 to-orange-500",
+    path: "/camera",
+  },
+];
 
 const { t } = useT();
-
-const features: { icon: Component; key: string; tab: TabId }[] = [
-  { icon: FileText, key: "testApi", tab: "test-api" },
-  { icon: MessageCircle, key: "chat", tab: "chat" },
-  { icon: MapPin, key: "location", tab: "location" },
-  { icon: Camera, key: "camera", tab: "camera" },
-];
 </script>
 
 <template>
-  <div class="min-h-full px-6 py-8 md:px-10 md:py-12">
-    <div class="mx-auto max-w-4xl">
-      <section
-        class="surface mb-10 overflow-hidden border-brand-100 bg-brand-50/40"
-      >
-        <div class="flex flex-col gap-8 p-8 md:flex-row md:items-center md:p-10">
-          <div class="flex-1">
-            <span
-              class="chip border-brand-200 bg-white text-brand-700"
-            >
-              <Leaf :size="12" />
-              {{ t("home.badge") }}
-            </span>
-            <h1
-              class="mt-4 text-3xl font-semibold leading-tight tracking-tight text-ink-900 md:text-4xl"
-            >
-              {{ t("home.heroTitle") }}
-            </h1>
-            <p class="mt-3 max-w-lg text-[15px] leading-relaxed text-ink-500">
-              {{ t("home.heroSubtitle") }}
-            </p>
-            <button
-              class="btn btn-brand group mt-7"
-              @click="emit('navigate', 'test-api')"
-            >
-              {{ t("home.getStarted") }}
-              <ArrowRight
-                :size="15"
-                class="transition-transform group-hover:translate-x-0.5"
-              />
-            </button>
-          </div>
-
-          <div class="shrink-0">
+  <div class="min-h-full p-6 md:p-10 lg:p-14">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex flex-col lg:flex-row items-center gap-10 mb-16">
+        <div class="flex-1 w-full max-w-md mx-auto lg:mx-0">
+          <div class="relative">
             <div
-              class="grid grid-cols-2 gap-2.5 rounded-xl border border-brand-100 bg-white p-2.5"
-            >
+              class="absolute inset-0 bg-linear-to-br from-blue-400/20 via-purple-400/10 to-pink-400/20 rounded-full blur-3xl"
+            />
+            <div class="relative flex items-center justify-center">
               <div
-                v-for="feature in features"
-                :key="feature.tab"
-                class="flex h-16 w-16 items-center justify-center rounded-lg bg-brand-50 text-brand-600"
+                class="w-56 h-56 md:w-64 md:h-64 bg-linear-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-3xl rotate-12 shadow-2xl shadow-blue-500/20 flex items-center justify-center"
               >
-                <component :is="feature.icon" :size="22" />
+                <Sparkles class="text-white/80" :size="72" />
+              </div>
+              <div
+                class="absolute -top-3 -right-3 w-20 h-20 bg-linear-to-br from-amber-400 to-orange-500 rounded-2xl -rotate-12 shadow-lg shadow-amber-500/30 flex items-center justify-center"
+              >
+                <Zap class="text-white" :size="32" />
+              </div>
+              <div
+                class="absolute -bottom-3 -left-3 w-16 h-16 bg-linear-to-br from-emerald-400 to-teal-500 rounded-2xl rotate-6 shadow-lg shadow-emerald-500/30 flex items-center justify-center"
+              >
+                <span class="text-2xl">✨</span>
               </div>
             </div>
           </div>
         </div>
-      </section>
 
-      <div class="mb-4">
-        <h2 class="text-lg font-semibold tracking-tight text-ink-900">
-          {{ t("home.exploreTitle") }}
-        </h2>
-        <p class="mt-1 text-sm text-ink-500">{{ t("home.exploreSubtitle") }}</p>
+        <div class="flex-1 text-center lg:text-left">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-full text-blue-600 text-xs font-medium mb-5"
+          >
+            <Sparkles :size="14" />
+            {{ t("home.badge") }}
+          </div>
+          <h1
+            class="text-4xl md:text-5xl font-extrabold text-slate-800 leading-tight mb-4"
+          >
+            {{ t("home.heroTitle") }}
+          </h1>
+          <p
+            class="text-slate-500 text-lg leading-relaxed mb-8 max-w-lg mx-auto lg:mx-0"
+          >
+            {{ t("home.heroSubtitle") }}
+          </p>
+          <RouterLink
+            class="group bg-linear-to-r from-blue-600 to-purple-600 text-white px-8 py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 transition-all duration-300 hover:scale-[1.02] inline-flex items-center gap-2"
+            to="/test-api"
+          >
+            {{ t("home.getStarted") }}
+            <ArrowRight
+              class="group-hover:translate-x-1 transition-transform"
+              :size="16"
+            />
+          </RouterLink>
+        </div>
       </div>
 
-      <div class="grid gap-3 sm:grid-cols-2">
-        <button
-          v-for="feature in features"
-          :key="feature.tab"
-          class="surface group flex items-start gap-4 p-5 text-left transition-colors duration-200 hover:border-brand-200 hover:bg-brand-50/40"
-          @click="emit('navigate', feature.tab)"
+      <div class="text-center mb-8">
+        <h2 class="text-2xl font-bold text-slate-800">
+          {{ t("home.exploreTitle") }}
+        </h2>
+        <p class="text-slate-400 text-sm mt-1">
+          {{ t("home.exploreSubtitle") }}
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+        <RouterLink
+          v-for="{ icon: Icon, key, gradient, path } in features"
+          :key="path"
+          class="group relative bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-slate-200/80 transition-all duration-300 text-left hover:-translate-y-1"
+          :to="path"
         >
-          <span
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition-colors duration-200 group-hover:bg-brand-500 group-hover:text-white"
+          <div
+            :class="`w-12 h-12 bg-linear-to-br ${gradient} rounded-xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 group-hover:shadow-md transition-all duration-300`"
           >
-            <component :is="feature.icon" :size="19" />
-          </span>
-          <span class="min-w-0">
-            <span class="block text-sm font-semibold text-ink-900">
-              {{ t(`feature.${feature.key}`) }}
-            </span>
-            <span class="mt-0.5 block text-sm text-ink-500">
-              {{ t(`feature.${feature.key}Desc`) }}
-            </span>
-          </span>
-          <ArrowRight
-            :size="16"
-            class="ml-auto shrink-0 self-center text-ink-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-brand-600"
-          />
-        </button>
+            <component :is="Icon" class="text-white" :size="22" />
+          </div>
+          <h3
+            class="text-slate-800 font-semibold mb-1 group-hover:text-blue-600 transition-colors"
+          >
+            {{ t(`feature.${key}`) }}
+          </h3>
+          <p class="text-slate-400 text-sm">
+            {{ t(`feature.${key}Desc`) }}
+          </p>
+        </RouterLink>
       </div>
     </div>
   </div>

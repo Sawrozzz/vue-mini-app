@@ -1,10 +1,11 @@
-import { computed, onScopeDispose, ref, watch, type ComputedRef } from "vue";
-import { usePlatformSDK } from "./usePlatformSDK";
 import type {
   AppearanceState,
   LocaleState,
   ThemeState,
 } from "@lizuz/mini-app-types";
+import type { ComputedRef } from "vue";
+import { computed, onMounted, onUnmounted, reactive } from "vue";
+import { usePlatformSDK } from "./usePlatformSDK";
 
 const DEFAULT_STATE: AppearanceState = {
   locale: { locale: "en-LK", language: "en", direction: "ltr" },
@@ -18,35 +19,26 @@ export interface UseAppearanceResult {
 
 export function useAppearance(): UseAppearanceResult {
   const { sdk, isReady } = usePlatformSDK();
+  const state = reactive<AppearanceState>({
+    ...(sdk && isReady ? sdk.appearance.state() : DEFAULT_STATE),
+  });
 
-  const state = ref<AppearanceState>(
-    sdk.value && isReady.value ? sdk.value.appearance.state() : DEFAULT_STATE,
-  );
+  let unsubscribe: (() => void) | undefined;
 
-  let unsubscribe: (() => void) | null = null;
+  onMounted(() => {
+    if (!sdk) return;
+    Object.assign(state, sdk.appearance.state());
+    unsubscribe = sdk.appearance.subscribe((next) => {
+      Object.assign(state, next);
+    });
+  });
 
-  const stop = () => {
+  onUnmounted(() => {
     unsubscribe?.();
-    unsubscribe = null;
-  };
-
-  watch(
-    [sdk, isReady],
-    ([instance]) => {
-      stop();
-      if (!instance) return;
-      state.value = instance.appearance.state();
-      unsubscribe = instance.appearance.subscribe((next) => {
-        state.value = next;
-      });
-    },
-    { immediate: true },
-  );
-
-  onScopeDispose(stop);
+  });
 
   return {
-    locale: computed(() => state.value.locale),
-    theme: computed(() => state.value.theme),
+    locale: computed(() => state.locale),
+    theme: computed(() => state.theme),
   };
 }

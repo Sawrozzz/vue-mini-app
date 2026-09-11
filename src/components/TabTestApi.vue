@@ -1,89 +1,184 @@
 <script setup lang="ts">
 import {
-  CircleAlert,
-  ShieldCheck,
+  Building,
+  FileText,
   Globe,
+  Link2,
   Loader,
-  Database,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  User as UserIcon,
 } from "lucide-vue-next";
-import PageHeader from "./PageHeader.vue";
-import LicenseCard from "./MiniApp/LicenseCard.vue";
-import UserDataGrid from "./cards/UserDataGrid.vue";
 import type { DriverLicense, User } from "../types";
+import LicenseCard from "./MiniApp/LicenseCard.vue";
 
 defineProps<{
   license: DriverLicense | null;
   loading: boolean;
   error: string;
+  onFetchLicense: () => void;
   userData: User | null;
   loadUser: boolean;
   userError: string | null;
-}>();
-
-const emit = defineEmits<{
-  (e: "fetchLicense"): void;
-  (e: "fetchUser"): void;
+  onFetchUser: () => void;
 }>();
 </script>
 
 <template>
-  <div class="min-h-full px-6 py-8 md:px-10 md:py-12">
-    <div class="mx-auto max-w-4xl">
-      <PageHeader
-        :icon="Database"
-        label="API Integration"
-        title="Data Fetch"
-        subtitle="Fetch data via SDK or public API"
-      />
+  <div class="min-h-full p-6 md:p-10 lg:p-14">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-8">
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-full text-blue-600 text-xs font-medium mb-4"
+        >
+          <ShieldCheck :size="14" />
+          API Integration
+        </div>
+        <h1 class="text-3xl font-bold text-slate-800">Data Fetch</h1>
+        <p class="text-slate-400 text-sm mt-2">
+          Fetch data via SDK or public API
+        </p>
+      </div>
 
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <section class="surface p-6">
-          <span class="chip border-brand-100 bg-brand-50 text-brand-700">
-            <ShieldCheck :size="12" />
-            With SDK
-          </span>
-          <div class="mt-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div
+          class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden"
+        >
+          <div class="p-6">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-full text-blue-600 text-xs font-medium mb-6"
+            >
+              <ShieldCheck :size="14" />
+              WITH SDK
+            </div>
             <LicenseCard
+              :error="error"
               :license="license"
               :loading="loading"
-              :error="error"
-              @fetch-license="emit('fetchLicense')"
+              :on-fetch-license="onFetchLicense"
             />
           </div>
-        </section>
+        </div>
 
-        <section class="surface p-6">
-          <span class="chip border-line bg-ink-50 text-ink-600">
-            <Globe :size="12" />
-            Without SDK
-          </span>
-
-          <div class="mt-5">
-            <div
-              v-if="loadUser && !userData"
-              class="flex flex-col items-center py-6"
-            >
-              <Loader :size="22" class="mb-3 animate-spin text-ink-400" />
-              <p class="text-xs text-ink-400">Fetching user data...</p>
-            </div>
-            <template v-else>
-              <div v-if="userError && !userData" class="alert-error mb-4">
-                <CircleAlert :size="14" class="mt-0.5 shrink-0" />
-                <p>{{ userError }}</p>
-              </div>
-              <UserDataGrid v-if="userData" :user="userData" />
-            </template>
-
-            <button
-              v-if="!loadUser"
-              class="btn btn-neutral mt-4 w-full"
-              @click="emit('fetchUser')"
-            >
-              <Globe :size="15" />
-              Fetch User
-            </button>
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1.5 bg-cyan-50 border border-cyan-100 rounded-full text-cyan-600 text-xs font-medium mb-6"
+          >
+            <Globe :size="14" />
+            WITHOUT SDK
           </div>
-        </section>
+
+          <div v-if="loadUser && !userData" class="flex flex-col items-center py-6">
+            <Loader class="text-cyan-500 animate-spin mb-3" :size="24" />
+            <p class="text-slate-400 text-xs">Fetching user data...</p>
+          </div>
+          <div v-else>
+            <div
+              v-if="userError && !userData"
+              class="p-4 bg-rose-50 border border-rose-100 rounded-2xl flex items-start gap-3 mb-4"
+            >
+              <span class="text-rose-500 mt-0.5 shrink-0">
+                <FileText :size="14" />
+              </span>
+              <p class="text-rose-600 text-xs">{{ userError }}</p>
+            </div>
+            <div v-if="userData" class="space-y-3">
+              <div
+                class="relative bg-linear-to-br from-cyan-50 to-teal-50 rounded-2xl p-5 border border-cyan-200 flex items-center gap-4"
+              >
+                <div
+                  class="w-16 h-16 bg-linear-to-br from-cyan-400 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg shadow-cyan-500/20"
+                >
+                  <UserIcon class="text-white" :size="32" />
+                </div>
+                <div>
+                  <p class="text-lg font-bold text-slate-800">
+                    {{ userData.name }}
+                  </p>
+                  <p class="text-cyan-600 text-sm font-medium">
+                    {{ `@${userData.username}` }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="divide-y border-t border-b border-slate-100">
+                <div class="grid grid-cols-2 gap-x-4">
+                  <div class="py-2.5">
+                    <p
+                      class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1"
+                    >
+                      <Mail :size="12" />
+                      Email
+                    </p>
+                    <p class="font-medium text-slate-800 mt-0.5 text-sm">
+                      {{ userData.email }}
+                    </p>
+                  </div>
+                  <div class="py-2.5">
+                    <p
+                      class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1"
+                    >
+                      <Phone :size="12" />
+                      Phone
+                    </p>
+                    <p class="font-medium text-slate-800 mt-0.5 text-sm">
+                      {{ userData.phone }}
+                    </p>
+                  </div>
+                </div>
+                <div class="py-2.5">
+                  <p
+                    class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1"
+                  >
+                    <Link2 :size="12" />
+                    Website
+                  </p>
+                  <p class="font-medium text-slate-800 mt-0.5 text-sm">
+                    {{ userData.website }}
+                  </p>
+                </div>
+                <div class="py-2.5">
+                  <p
+                    class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1"
+                  >
+                    <MapPin :size="12" />
+                    Address
+                  </p>
+                  <p class="font-medium text-slate-800 mt-0.5 text-sm">
+                    {{
+                      `${userData.address.street}, ${userData.address.suite}, ${userData.address.city}, ${userData.address.zipcode}`
+                    }}
+                  </p>
+                </div>
+                <div class="py-2.5">
+                  <p
+                    class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1"
+                  >
+                    <Building :size="12" />
+                    Company
+                  </p>
+                  <p class="font-medium text-slate-800 mt-0.5 text-sm">
+                    {{
+                      `${userData.company.name} — ${userData.company.catchPhrase}`
+                    }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            v-if="!loadUser"
+            class="w-full bg-linear-to-r from-cyan-600 to-teal-600 text-white px-8 py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-cyan-600/25 hover:shadow-cyan-600/40 transition-all duration-300 hover:scale-[1.02] inline-flex items-center justify-center gap-2 mt-4"
+            type="button"
+            @click="onFetchUser"
+          >
+            <Globe :size="16" />
+            Fetch User
+          </button>
+        </div>
       </div>
     </div>
   </div>

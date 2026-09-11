@@ -1,84 +1,79 @@
 <script setup lang="ts">
-import {
-  Home,
-  FileText,
-  MessageCircle,
-  MapPin,
-  Camera,
-  Image,
-  Folder,
-  X,
-  DownloadIcon,
-  Contact,
-  Fingerprint,
-} from "lucide-vue-next";
-import type { Component } from "vue";
-import type { TabId } from "../types";
+import { X } from "lucide-vue-next";
+import { RouterLink } from "vue-router";
+import { navItems } from "../routes";
 
 defineProps<{
-  activeTab: TabId;
   userName: string;
   open: boolean;
 }>();
 
 const emit = defineEmits<{
-  (e: "tabChange", tab: TabId): void;
-  (e: "toggle"): void;
+  toggle: [];
 }>();
 
-const tabs: { id: TabId; label: string; icon: Component }[] = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "test-api", label: "Test Api", icon: FileText },
-  { id: "chat", label: "Chat Here", icon: MessageCircle },
-  { id: "location", label: "Location", icon: MapPin },
-  { id: "camera", label: "Camera", icon: Camera },
-  { id: "gallery", label: "Gallery", icon: Image },
-  { id: "files", label: "Files", icon: Folder },
-  { id: "download", label: "Download", icon: DownloadIcon },
-  { id: "contact", label: "Contact", icon: Contact },
-  { id: "biometric", label: "Biometric", icon: Fingerprint },
-];
+function navLinkClassName(isActive: boolean, open: boolean): string {
+  return `w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group relative ${
+    isActive ? "text-white" : "text-slate-400 hover:text-slate-200"
+  } ${!open ? "md:justify-center md:px-2" : ""}`;
+}
 
-function selectTab(tab: TabId) {
-  emit("tabChange", tab);
-  if (window.innerWidth < 768) emit("toggle");
+function onNavClick(
+  event: MouseEvent,
+  navigate: (event?: MouseEvent) => void,
+) {
+  if (window.innerWidth < 768) {
+    emit("toggle");
+  }
+  // Route through vue-router (handles preventDefault for plain left clicks
+  // and lets modifier-clicks fall through to native behavior).
+  navigate(event);
 }
 </script>
 
 <template>
-  <div
+  <button
     v-if="open"
-    class="absolute inset-0 z-40 bg-ink-900/30 md:hidden"
+    aria-label="Close sidebar"
+    class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm z-40 md:hidden cursor-pointer"
+    type="button"
     @click="emit('toggle')"
   />
 
   <aside
-    :class="[
-      'flex shrink-0 flex-col border-r border-line bg-white',
-      'absolute inset-y-0 left-0 z-50',
-      'transform transition-transform duration-300 ease-in-out',
-      open ? 'translate-x-0' : '-translate-x-full',
-      'md:sticky md:inset-auto md:z-auto',
-      'md:transform-none md:transition-all md:duration-300',
-      open ? 'md:w-64' : 'md:w-0 md:min-w-0 md:overflow-hidden md:border-r-0',
-    ]"
+    :class="`
+      flex flex-col shrink-0 bg-linear-to-b from-slate-900 via-slate-800 to-slate-900 border-r border-slate-700/30
+
+      absolute inset-y-0 left-0 z-50
+      transform transition-transform duration-300 ease-in-out
+      ${open ? 'translate-x-0' : '-translate-x-full'}
+
+      md:sticky md:inset-auto md:z-auto
+      md:transform-none md:transition-all md:duration-300
+      ${open ? 'md:w-64' : 'md:w-0 md:min-w-0 md:overflow-hidden md:border-r-0'}
+    `"
   >
-    <div class="flex items-center justify-between border-b border-line p-4">
-      <div class="flex items-center gap-3" :class="{ 'md:hidden': !open }">
+    <div
+      class="flex items-center justify-between p-4 border-b border-slate-700/30 md:pt-4"
+    >
+      <div :class="`flex items-center gap-3 ${!open && 'md:hidden'}`">
         <div
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500"
+          class="w-9 h-9 bg-linear-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md shadow-blue-500/20 ring-1 ring-white/10 shrink-0"
         >
-          <span class="text-xs font-bold tracking-tight text-white">MP</span>
+          <span class="text-white font-bold text-xs tracking-tight"> MP </span>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm font-semibold leading-tight tracking-tight text-ink-900">
+          <h1
+            class="text-white font-bold text-sm tracking-tight leading-tight"
+          >
             Mini App
           </h1>
-          <p class="text-[11px] text-ink-400">Playground</p>
+          <p class="text-slate-500 text-[10px] font-medium">Playground</p>
         </div>
       </div>
       <button
-        class="flex h-7 w-7 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-canvas hover:text-ink-700 md:hidden"
+        class="md:hidden w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700/50 transition-colors"
+        type="button"
         @click="emit('toggle')"
       >
         <X :size="16" />
@@ -86,55 +81,85 @@ function selectTab(tab: TabId) {
     </div>
 
     <div class="flex-1 overflow-y-auto p-3">
-      <p class="section-label px-3 pb-2" :class="{ 'md:hidden': !open }">
+      <p
+        :class="`px-4 pb-2 text-[10px] uppercase font-bold tracking-widest text-slate-600 ${!open && 'md:hidden'}`"
+      >
         Navigation
       </p>
       <nav class="space-y-0.5">
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          :class="[
-            'group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-200',
-            activeTab === tab.id
-              ? 'bg-brand-50 font-semibold text-brand-700'
-              : 'font-medium text-ink-600 hover:bg-canvas hover:text-ink-900',
-            !open ? 'md:justify-center md:px-2' : '',
-          ]"
-          @click="selectTab(tab.id)"
+        <RouterLink
+          v-for="{ id, path, label, icon: Icon } in navItems"
+          :key="id"
+          :to="path"
+          :end="path === '/'"
+          custom
+          v-slot="{ isActive, href, navigate }"
         >
-          <span
-            v-if="activeTab === tab.id"
-            class="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-brand-500"
-            :class="{ 'md:hidden': !open }"
-          />
-          <component
-            :is="tab.icon"
-            :size="17"
-            :class="[
-              'shrink-0 transition-colors duration-200',
-              activeTab === tab.id
-                ? 'text-brand-600'
-                : 'text-ink-400 group-hover:text-ink-600',
-            ]"
-          />
-          <span :class="{ 'md:hidden': !open }">{{ tab.label }}</span>
-        </button>
+          <!-- navigate() routes through vue-router (pushState + state). A
+            native anchor jump would change only the hash, which vue-router
+            does not listen for — leaving its internal location desynced until
+            the next programmatic navigation snaps the URL back. -->
+          <a
+            :href="href"
+            :class="navLinkClassName(isActive, open)"
+            @click="(event) => onNavClick(event, navigate)"
+          >
+            <span
+              v-if="isActive"
+              class="absolute inset-0 bg-linear-to-r from-blue-600/25 via-purple-600/20 to-transparent rounded-xl border border-blue-500/20 shadow-sm shadow-blue-500/10"
+            />
+            <span
+              :class="`relative flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-all duration-200 ${
+                isActive
+                  ? 'bg-linear-to-br from-blue-500 to-purple-600 shadow-md shadow-blue-500/25'
+                  : 'bg-slate-800/50 group-hover:bg-slate-700/50'
+              }`"
+            >
+              <component
+                :is="Icon"
+                :class="`transition-colors duration-200 ${
+                  isActive
+                    ? 'text-white'
+                    : 'text-slate-400 group-hover:text-slate-200'
+                }`"
+                :size="16"
+              />
+            </span>
+            <span :class="`relative ${!open && 'md:hidden'}`">
+              {{ label }}
+            </span>
+            <span
+              v-if="isActive"
+              :class="`relative ml-auto w-1.5 h-1.5 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50 ${!open && 'md:hidden'}`"
+            />
+            <span
+              v-else
+              :class="`relative ml-auto opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-1 h-1 rounded-full bg-slate-600 ${!open && 'md:hidden'}`"
+            />
+          </a>
+        </RouterLink>
       </nav>
     </div>
 
-    <div class="border-t border-line p-4" :class="{ 'md:hidden': !open }">
+    <div
+      :class="`p-4 border-t border-slate-700/30 bg-slate-800/30 ${!open && 'md:hidden'}`"
+    >
       <div class="flex items-center gap-3">
         <div
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700"
+          class="w-8 h-8 bg-linear-to-br from-slate-600 to-slate-700 rounded-full flex items-center justify-center text-xs text-slate-300 font-semibold ring-2 ring-slate-600/30 shrink-0"
         >
           {{ userName[0]?.toUpperCase() || "G" }}
         </div>
-        <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-medium leading-tight text-ink-800">
+        <div class="flex-1 min-w-0">
+          <p
+            class="text-slate-200 text-sm font-medium truncate leading-tight"
+          >
             {{ userName }}
           </p>
-          <p class="mt-0.5 flex items-center gap-1.5 text-xs text-ink-400">
-            <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand-500" />
+          <p class="text-slate-500 text-xs flex items-center gap-1.5 mt-0.5">
+            <span
+              class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50 inline-block"
+            />
             Online
           </p>
         </div>

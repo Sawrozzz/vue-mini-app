@@ -1,26 +1,28 @@
 <script setup lang="ts">
 import type { DriverLicense } from "../../types";
-import InfoItem from "../InfoItem.vue";
+import Info from "../Info.vue";
 
-defineProps<{ license: DriverLicense }>();
+defineProps<{
+  license: DriverLicense;
+}>();
 </script>
 
 <template>
-  <div class="divide-y divide-line border-y border-line py-1">
+  <div class="divide-y divide-slate-100 border-t border-b py-2">
     <div class="grid grid-cols-2 gap-x-4">
-      <InfoItem label="Gender" :value="license.gender" />
-      <InfoItem label="Issue Date" :value="license.issueDate" />
+      <Info label="Gender" :value="license.gender" />
+      <Info label="Issue Date" :value="license.issueDate" />
     </div>
-    <InfoItem
+    <Info
       label="Address"
       :value="`${license.address.street}, ${license.address.city}, ${license.address.state}`"
     />
-    <InfoItem label="Issuing Authority" :value="license.issuingAuthority" />
+    <Info label="Issuing Authority" :value="license.issuingAuthority" />
     <div class="grid grid-cols-2 gap-x-4">
-      <InfoItem label="Restrictions" :value="license.restrictions || 'None'" />
-      <InfoItem
+      <Info label="Restrictions" :value="license.restrictions || 'None'" />
+      <Info
         label="Organ Donor"
-        :value="license.isOrganDonor ? 'Yes' : 'No'"
+        :value="license.isOrganDonor ? '❤️ Yes' : 'No'"
       />
     </div>
   </div>

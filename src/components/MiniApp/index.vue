@@ -1,36 +1,16 @@
 <script setup lang="ts">
+import { ChevronLeft, Menu } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { Menu, ChevronLeft } from "lucide-vue-next";
-import type {
-  DriverLicense,
-  TabId,
-  User,
-  SdkDeviceDownloadResult,
-} from "../../types";
-import { usePlatformSDK } from "../../composables/usePlatformSDK";
+import { RouterView, useRoute } from "vue-router";
 import { useAppearance } from "../../composables/useAppearance";
+import { usePlatformSDK } from "../../composables/usePlatformSDK";
+import type { DriverLicense, User } from "../../types";
 import Sidebar from "../Sidebar.vue";
-import TabHome from "../TabHome.vue";
-import TabTestApi from "../TabTestApi.vue";
-import TabChat from "../TabChat.vue";
-import TabLocation from "../TabLocation.vue";
-import TabCamera from "../TabCamera.vue";
-import TabGallery from "../TabGallery.vue";
-import TabFiles from "../TabFiles.vue";
-import TabDownload from "../TabDownload.vue";
-import TabContacts from "../TabContacts.vue";
-import TabBiometric from "../TabBiometric.vue";
-
-const route = useRoute();
-const router = useRouter();
 
 const { sdk, user } = usePlatformSDK();
 const { theme } = useAppearance();
+const route = useRoute();
 
-const activeTab = computed<TabId>(
-  () => (route.params.tab as TabId) || "home",
-);
 const sidebarOpen = ref(true);
 
 const loading = ref(false);
@@ -67,13 +47,13 @@ const browserCameraError = ref<string | null>(null);
 const imageDownload = ref<SdkDeviceDownloadResult | null>(null);
 const imageLoading = ref(false);
 const imageError = ref<string | null>(null);
-const imageDownloadWeb = ref(false);
+const imageDownloadWeb = ref<boolean>(false);
 const imageLoadingWeb = ref(false);
 const imageErrorWeb = ref<string | null>(null);
 const fileDownload = ref<SdkDeviceDownloadResult | null>(null);
 const fileLoading = ref(false);
 const fileError = ref<string | null>(null);
-const fileDownloadWeb = ref(false);
+const fileDownloadWeb = ref<boolean>(false);
 const fileLoadingWeb = ref(false);
 const fileErrorWeb = ref<string | null>(null);
 const contact = ref<SdkDeviceContactResult | null>(null);
@@ -89,16 +69,14 @@ const webBiometric = ref<SdkDeviceBiometricResult | null>(null);
 const webBiometricLoading = ref(false);
 const webBiometricError = ref<string | null>(null);
 
-const userName = () => user.value?.name ?? user.value?.fullName ?? "Guest";
+const userName = computed<string>(
+  () => user?.name ?? user?.fullName ?? "Guest",
+);
 
-function handleTabChange(tab: TabId) {
-  void router.push(`/${tab}`);
-}
-
-async function handleHttpGet() {
+async function handleHttpGet(): Promise<void> {
   loading.value = true;
   try {
-    const res = await sdk.value!.http.post<{
+    const res = await sdk.http.post<{
       data: { driverLicense: DriverLicense };
       error?: string;
     }>({
@@ -120,7 +98,7 @@ async function handleHttpGet() {
   }
 }
 
-async function handleNavigate() {
+async function handleNavigate(): Promise<void> {
   navLoading.value = true;
   navResult.value = "";
   try {
@@ -129,7 +107,7 @@ async function handleNavigate() {
       sourceApp: "mini-revenue-app",
       timestamp: Date.now().toString(),
     };
-    await sdk.value!.navigation.navigate({
+    await sdk.navigation.navigate({
       route: "/",
       app: "chat-mini-app",
       params: payload,
@@ -142,19 +120,19 @@ async function handleNavigate() {
   }
 }
 
-async function handleViewSdkLocation() {
+async function handleViewSdkLocation(): Promise<void> {
   loadLocation.value = true;
   error.value = "";
   location.value = null;
 
   try {
-    const res = await sdk.value!.device.location({
+    const res = await sdk.device.location({
       reason: "To view your current location",
     });
 
     switch (res.status) {
       case "granted":
-        location.value = res?.data ?? null;
+        location.value = res.data ?? null;
         break;
       case "denied":
         error.value = "Location permission denied.";
@@ -174,7 +152,7 @@ async function handleViewSdkLocation() {
   }
 }
 
-function handleViewBrowserLocation() {
+function handleViewBrowserLocation(): void {
   loadBrowserLocation.value = true;
   browserError.value = null;
   browserLocation.value = null;
@@ -202,7 +180,7 @@ function handleViewBrowserLocation() {
   }
 }
 
-async function handleFetchUser() {
+async function handleFetchUser(): Promise<void> {
   loadUser.value = true;
   userError.value = null;
   userData.value = null;
@@ -219,17 +197,17 @@ async function handleFetchUser() {
   }
 }
 
-async function handleOpenCamera() {
+async function handleOpenCamera(): Promise<void> {
   loadCamera.value = true;
   cameraResponse.value = null;
   cameraError.value = null;
   try {
-    const res = await sdk.value!.device.camera({
+    const res = await sdk.device.camera({
       reason: "To capture a photo for verification",
     });
     switch (res.status) {
       case "granted":
-        cameraResponse.value = res.data!;
+        cameraResponse.value = res.data ?? null;
         break;
       case "denied":
         cameraError.value = "Camera permission denied.";
@@ -242,15 +220,15 @@ async function handleOpenCamera() {
         cameraError.value = "Camera access is restricted on this device.";
         break;
     }
-  } catch (err) {
+  } catch (error) {
     cameraError.value =
-      err instanceof Error ? err.message : "Failed to open camera.";
+      error instanceof Error ? error.message : "Failed to open camera.";
   } finally {
     loadCamera.value = false;
   }
 }
 
-function handleOpenBrowserCamera() {
+function handleOpenBrowserCamera(): void {
   browserCameraLoading.value = true;
   browserCameraError.value = null;
   browserCamera.value = null;
@@ -284,7 +262,7 @@ function handleOpenBrowserCamera() {
       return;
     }
 
-    const file = input.files[0]!;
+    const file = input.files[0];
     const blobUrl = URL.createObjectURL(file);
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
 
@@ -300,19 +278,23 @@ function handleOpenBrowserCamera() {
   input.click();
 }
 
-async function handleImages() {
+async function handleImages(): Promise<void> {
   galleryLoading.value = true;
   galleryError.value = null;
 
   try {
-    const res = await sdk.value!.device.gallery({
+    const res = await sdk.device.gallery({
       reason: "To select images",
       multiple: true,
     });
     switch (res.status) {
-      case "granted":
-        gallery.value = res.data!.images ?? (res.data as unknown as SdkFileModule[]);
+      case "granted": {
+        const galleryData = res.data;
+        gallery.value = Array.isArray(galleryData)
+          ? galleryData
+          : (galleryData?.images ?? null);
         break;
+      }
       case "denied":
         galleryError.value = "Image upload cancelled.";
         break;
@@ -324,15 +306,15 @@ async function handleImages() {
         galleryError.value = "Gallery access is restricted on this device.";
         break;
     }
-  } catch (err) {
+  } catch (error) {
     galleryError.value =
-      err instanceof Error ? err.message : "Failed to open gallery.";
+      error instanceof Error ? error.message : "Failed to open gallery.";
   } finally {
     galleryLoading.value = false;
   }
 }
 
-function handleImageUploadByWebOnly() {
+function handleImageUploadByWebOnly(): void {
   webImagesLoading.value = true;
   webImagesError.value = null;
 
@@ -386,20 +368,24 @@ function handleImageUploadByWebOnly() {
   input.click();
 }
 
-async function handleFileUpload() {
+async function handleFileUpload(): Promise<void> {
   documentsLoading.value = true;
   documentsError.value = null;
 
   try {
-    const res = await sdk.value!.device.files({
+    const res = await sdk.device.files({
       reason: "To select documents",
       multiple: true,
     });
 
     switch (res.status) {
-      case "granted":
-        documents.value = res.data!.files ?? (res.data as unknown as SdkFileModule[]);
+      case "granted": {
+        const filesData = res.data;
+        documents.value = Array.isArray(filesData)
+          ? filesData
+          : (filesData?.files ?? null);
         break;
+      }
       case "denied":
         documentsError.value = "File access denied.";
         break;
@@ -410,15 +396,15 @@ async function handleFileUpload() {
         documentsError.value = "File access is restricted on this device.";
         break;
     }
-  } catch (err) {
+  } catch (error) {
     documentsError.value =
-      err instanceof Error ? err.message : "Failed to open file picker.";
+      error instanceof Error ? error.message : "Failed to open file picker.";
   } finally {
     documentsLoading.value = false;
   }
 }
 
-function handleFileUploadByWeb() {
+function handleFileUploadByWeb(): void {
   webDocumentsLoading.value = true;
   webDocumentsError.value = null;
 
@@ -471,12 +457,12 @@ function handleFileUploadByWeb() {
   input.click();
 }
 
-async function handleDownloadImage() {
+async function handleDownloadImage(): Promise<void> {
   imageLoading.value = true;
   imageError.value = null;
   imageDownload.value = null;
   try {
-    const res = await sdk.value!.device.download({
+    const res = await sdk.device.download({
       url: "https://picsum.photos/1200/800",
       fileName: "sample-image.jpg",
       mimeType: "image/jpeg",
@@ -484,7 +470,7 @@ async function handleDownloadImage() {
     });
     switch (res.status) {
       case "granted":
-        imageDownload.value = res.data!;
+        imageDownload.value = res.data ?? null;
         break;
       case "denied":
         imageError.value = "Download permission denied.";
@@ -497,15 +483,15 @@ async function handleDownloadImage() {
         imageError.value = "Download is restricted on this device.";
         break;
     }
-  } catch (err) {
+  } catch (error) {
     imageError.value =
-      err instanceof Error ? err.message : "Failed to download file.";
+      error instanceof Error ? error.message : "Failed to download file.";
   } finally {
     imageLoading.value = false;
   }
 }
 
-async function handleDownloadImageWeb() {
+async function handleDownloadImageWeb(): Promise<void> {
   imageLoadingWeb.value = true;
   imageErrorWeb.value = null;
   imageDownloadWeb.value = false;
@@ -532,20 +518,20 @@ async function handleDownloadImageWeb() {
     window.URL.revokeObjectURL(url);
 
     imageDownloadWeb.value = true;
-  } catch (err) {
+  } catch (error) {
     imageErrorWeb.value =
-      err instanceof Error ? err.message : "Failed to download image.";
+      error instanceof Error ? error.message : "Failed to download image.";
   } finally {
     imageLoadingWeb.value = false;
   }
 }
 
-async function handleDownloadFile() {
+async function handleDownloadFile(): Promise<void> {
   fileLoading.value = true;
   fileError.value = null;
   fileDownload.value = null;
   try {
-    const res = await sdk.value!.device.download({
+    const res = await sdk.device.download({
       url: "https://pdfobject.com/pdf/sample.pdf",
       fileName: "sample.pdf",
       mimeType: "application/pdf",
@@ -553,7 +539,7 @@ async function handleDownloadFile() {
     });
     switch (res.status) {
       case "granted":
-        fileDownload.value = res.data!;
+        fileDownload.value = res.data ?? null;
         break;
       case "denied":
         fileError.value = "Download permission denied.";
@@ -566,15 +552,15 @@ async function handleDownloadFile() {
         fileError.value = "Download is restricted on this device.";
         break;
     }
-  } catch (err) {
+  } catch (error) {
     fileError.value =
-      err instanceof Error ? err.message : "Failed to download file.";
+      error instanceof Error ? error.message : "Failed to download file.";
   } finally {
     fileLoading.value = false;
   }
 }
 
-async function handleDownloadFileWeb() {
+async function handleDownloadFileWeb(): Promise<void> {
   fileLoadingWeb.value = true;
   fileErrorWeb.value = null;
   fileDownloadWeb.value = false;
@@ -601,20 +587,20 @@ async function handleDownloadFileWeb() {
     window.URL.revokeObjectURL(url);
 
     fileDownloadWeb.value = true;
-  } catch (err) {
+  } catch (error) {
     fileErrorWeb.value =
-      err instanceof Error ? err.message : "Failed to download file.";
+      error instanceof Error ? error.message : "Failed to download file.";
   } finally {
     fileLoadingWeb.value = false;
   }
 }
 
-async function handleOpenContactPicker() {
+async function handleOpenContactPicker(): Promise<void> {
   contactLoading.value = true;
   contactError.value = null;
   contact.value = null;
   try {
-    const res = await sdk.value!.device.contact({
+    const res = await sdk.device.contact({
       reason: "To select a contact",
     });
     switch (res.status) {
@@ -625,22 +611,21 @@ async function handleOpenContactPicker() {
         contactError.value = "Contact access denied.";
         break;
       case "permanentlyDenied":
-        contactError.value =
-          "Please enable contact access from device settings.";
+        contactError.value = "Please enable contact access from device settings.";
         break;
       case "restricted":
         contactError.value = "Contact access is restricted on this device.";
         break;
     }
-  } catch (err) {
+  } catch (error) {
     contactError.value =
-      err instanceof Error ? err.message : "Failed to open contact picker.";
+      error instanceof Error ? error.message : "Failed to open contact picker.";
   } finally {
     contactLoading.value = false;
   }
 }
 
-async function handleOpenWebContactPicker() {
+async function handleOpenWebContactPicker(): Promise<void> {
   webContactLoading.value = true;
   webContactError.value = null;
   webContact.value = null;
@@ -667,45 +652,45 @@ async function handleOpenWebContactPicker() {
       return;
     }
 
-    const number = selected[0]!.tel?.find((t) => t.trim())?.trim();
+    const number = selected[0].tel?.find((t) => t.trim())?.trim();
 
     if (!number) {
       throw new Error("The selected contact has no phone number.");
     }
 
     webContact.value = {
-      contactName: selected[0]!.name?.find((n) => n.trim())?.trim(),
+      contactName: selected[0].name?.find((n) => n.trim())?.trim(),
       number,
     };
-  } catch (err) {
+  } catch (error) {
     webContactError.value =
-      err instanceof Error ? err.message : "Failed to open contact picker.";
+      error instanceof Error ? error.message : "Failed to open contact picker.";
   } finally {
     webContactLoading.value = false;
   }
 }
 
-async function handleAuthenticateBiometric() {
+async function handleAuthenticateBiometric(): Promise<void> {
   biometricLoading.value = true;
   biometricError.value = null;
   biometric.value = null;
   try {
-    const res = await sdk.value!.device.biometric({
+    const res = await sdk.device.biometric({
       reason: "To verify your identity",
     });
     if (!res.data?.success) {
       biometricError.value = res.error || "Biometric authentication failed.";
     }
     biometric.value = res.data || null;
-  } catch (err) {
+  } catch (error) {
     biometricError.value =
-      err instanceof Error ? err.message : "Biometric authentication failed.";
+      error instanceof Error ? error.message : "Biometric authentication failed.";
   } finally {
     biometricLoading.value = false;
   }
 }
 
-async function handleAuthenticateBiometricWeb() {
+async function handleAuthenticateBiometricWeb(): Promise<void> {
   webBiometricLoading.value = true;
   webBiometricError.value = null;
   webBiometric.value = null;
@@ -714,173 +699,178 @@ async function handleAuthenticateBiometricWeb() {
       webBiometricError.value = "WebAuthn is not supported by this browser.";
       return;
     }
-    const res = await sdk.value!.device.biometric({
+    const res = await sdk.device.biometric({
       reason: "To verify your identity",
     });
     if (!res.data?.success) {
       webBiometricError.value = res.error || "Biometric authentication failed.";
     }
     webBiometric.value = res.data || null;
-  } catch (err) {
+  } catch (error) {
     webBiometricError.value =
-      err instanceof Error ? err.message : "Biometric authentication failed.";
+      error instanceof Error ? error.message : "Biometric authentication failed.";
   } finally {
     webBiometricLoading.value = false;
   }
 }
+
+function handleSidebarOpen(): void {
+  sidebarOpen.value = !sidebarOpen.value;
+}
+
+const routeProps = computed(() => {
+  switch (route.path) {
+    case "/test-api":
+      return {
+        error: error.value,
+        license: license.value,
+        loading: loading.value,
+        loadUser: loadUser.value,
+        onFetchLicense: handleHttpGet,
+        onFetchUser: handleFetchUser,
+        userData: userData.value,
+        userError: userError.value,
+      };
+    case "/chat":
+      return {
+        navLoading: navLoading.value,
+        navResult: navResult.value,
+        onNavigate: handleNavigate,
+      };
+    case "/location":
+      return {
+        browserError: browserError.value,
+        browserLocation: browserLocation.value,
+        loadBrowserLocation: loadBrowserLocation.value,
+        loadLocation: loadLocation.value,
+        location: location.value,
+        onViewBrowserLocation: handleViewBrowserLocation,
+        onViewSdkLocation: handleViewSdkLocation,
+        sdkError: error.value,
+      };
+    case "/camera":
+      return {
+        browserCamera: browserCamera.value,
+        browserCameraError: browserCameraError.value,
+        browserCameraLoading: browserCameraLoading.value,
+        cameraError: cameraError.value,
+        cameraResponse: cameraResponse.value,
+        loadCamera: loadCamera.value,
+        onOpenBrowserCamera: handleOpenBrowserCamera,
+        onOpenCamera: handleOpenCamera,
+      };
+    case "/gallery":
+      return {
+        gallery: gallery.value,
+        galleryError: galleryError.value,
+        galleryLoading: galleryLoading.value,
+        onOpenGallery: handleImages,
+        onUploadWebImages: handleImageUploadByWebOnly,
+        webImages: webImages.value,
+        webImagesError: webImagesError.value,
+        webImagesLoading: webImagesLoading.value,
+      };
+    case "/files":
+      return {
+        documents: documents.value,
+        documentsError: documentsError.value,
+        documentsLoading: documentsLoading.value,
+        onOpenFilePicker: handleFileUpload,
+        onUploadWebFiles: handleFileUploadByWeb,
+        webDocuments: webDocuments.value,
+        webDocumentsError: webDocumentsError.value,
+        webDocumentsLoading: webDocumentsLoading.value,
+      };
+    case "/download":
+      return {
+        fileDownload: fileDownload.value,
+        fileDownloadWeb: fileDownloadWeb.value,
+        fileError: fileError.value,
+        fileErrorWeb: fileErrorWeb.value,
+        fileLoading: fileLoading.value,
+        fileLoadingWeb: fileLoadingWeb.value,
+        imageDownload: imageDownload.value,
+        imageDownloadWeb: imageDownloadWeb.value,
+        imageError: imageError.value,
+        imageErrorWeb: imageErrorWeb.value,
+        imageLoading: imageLoading.value,
+        imageLoadingWeb: imageLoadingWeb.value,
+        onDownloadFile: handleDownloadFile,
+        onDownloadFileWeb: handleDownloadFileWeb,
+        onDownloadImage: handleDownloadImage,
+        onDownloadImageWeb: handleDownloadImageWeb,
+      };
+    case "/contact":
+      return {
+        contact: contact.value,
+        contactError: contactError.value,
+        contactLoading: contactLoading.value,
+        onOpenContactPicker: handleOpenContactPicker,
+        onOpenWebContactPicker: handleOpenWebContactPicker,
+        webContact: webContact.value,
+        webContactError: webContactError.value,
+        webContactLoading: webContactLoading.value,
+      };
+    case "/biometric":
+      return {
+        biometric: biometric.value,
+        biometricError: biometricError.value,
+        biometricLoading: biometricLoading.value,
+        onAuthenticate: handleAuthenticateBiometric,
+        onAuthenticateWeb: handleAuthenticateBiometricWeb,
+        webBiometric: webBiometric.value,
+        webBiometricError: webBiometricError.value,
+        webBiometricLoading: webBiometricLoading.value,
+      };
+    default:
+      return {};
+  }
+});
 </script>
 
 <template>
   <div
-    :class="[
-      'relative flex min-h-screen transition-colors duration-300',
-      theme.mode === 'dark' ? 'bg-ink-900' : 'bg-canvas',
-    ]"
+    :class="`flex min-h-screen relative transition-colors duration-300 ${
+      theme.mode === 'dark'
+        ? 'bg-linear-to-br from-slate-900 to-slate-800'
+        : 'bg-linear-to-br from-slate-50 to-slate-100'
+    }`"
   >
     <Sidebar
-      :active-tab="activeTab"
-      :user-name="userName()"
       :open="sidebarOpen"
-      @tab-change="handleTabChange"
-      @toggle="sidebarOpen = !sidebarOpen"
+      :user-name="userName"
+      @toggle="handleSidebarOpen"
     />
 
     <main class="flex-1 overflow-y-auto min-w-0">
       <div class="sticky top-0 z-30 h-0">
         <button
-          class="absolute top-4 hidden h-7 w-7 items-center justify-center rounded-md border border-line bg-white text-ink-400 transition-colors duration-200 hover:text-ink-700 md:flex"
-          :style="{ left: sidebarOpen ? 'calc(2rem - 14px)' : '12px' }"
+          class="hidden md:flex absolute top-3 w-8 h-8 rounded-xl items-center justify-center transition-all duration-300 shadow-lg bg-white/90 backdrop-blur-sm border border-slate-200/80 text-slate-500 hover:text-slate-700 hover:bg-white hover:shadow-xl active:scale-95"
+          type="button"
+          :style="{ left: sidebarOpen ? 'calc(2rem - 16px)' : '12px' }"
           :title="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'"
-          @click="sidebarOpen = !sidebarOpen"
+          @click="handleSidebarOpen"
         >
           <ChevronLeft
-            :size="14"
-            :class="[
-              'transition-transform duration-300',
-              sidebarOpen ? '' : 'rotate-180',
-            ]"
+            :class="`transition-transform duration-300 ${sidebarOpen ? '' : 'rotate-180'}`"
+            :size="15"
           />
         </button>
 
         <button
-          :class="[
-            'absolute left-4 top-4 h-8 w-8 items-center justify-center rounded-md border border-line bg-white text-ink-500 transition-colors duration-200 hover:text-ink-800 md:hidden',
-            sidebarOpen ? 'hidden' : 'flex',
-          ]"
+          :class="`md:hidden absolute top-3 left-3 w-9 h-9 rounded-xl items-center justify-center shadow-lg bg-white/90 backdrop-blur-sm border border-slate-200/80 text-slate-500 hover:text-slate-700 hover:bg-white transition-all duration-200 ${sidebarOpen ? 'hidden' : 'flex'}`"
+          type="button"
           title="Open sidebar"
-          @click="sidebarOpen = true"
+          @click="handleSidebarOpen"
         >
           <Menu :size="18" />
         </button>
       </div>
 
       <div class="pt-2">
-        <TabHome
-          v-if="activeTab === 'home'"
-          @navigate="handleTabChange"
-        />
-        <TabTestApi
-          v-else-if="activeTab === 'test-api'"
-          :license="license"
-          :loading="loading"
-          :error="error"
-          :user-data="userData"
-          :load-user="loadUser"
-          :user-error="userError"
-          @fetch-license="handleHttpGet"
-          @fetch-user="handleFetchUser"
-        />
-        <TabChat
-          v-else-if="activeTab === 'chat'"
-          :nav-loading="navLoading"
-          :nav-result="navResult"
-          @navigate="handleNavigate"
-        />
-        <TabLocation
-          v-else-if="activeTab === 'location'"
-          :load-location="loadLocation"
-          :location="location"
-          :sdk-error="error"
-          :load-browser-location="loadBrowserLocation"
-          :browser-location="browserLocation"
-          :browser-error="browserError"
-          @view-sdk-location="handleViewSdkLocation"
-          @view-browser-location="handleViewBrowserLocation"
-        />
-        <TabCamera
-          v-else-if="activeTab === 'camera'"
-          :load-camera="loadCamera"
-          :camera-response="cameraResponse"
-          :camera-error="cameraError"
-          :browser-camera="browserCamera"
-          :browser-camera-loading="browserCameraLoading"
-          :browser-camera-error="browserCameraError"
-          @open-camera="handleOpenCamera"
-          @open-browser-camera="handleOpenBrowserCamera"
-        />
-        <TabGallery
-          v-else-if="activeTab === 'gallery'"
-          :gallery="gallery"
-          :gallery-loading="galleryLoading"
-          :gallery-error="galleryError"
-          :web-images="webImages"
-          :web-images-loading="webImagesLoading"
-          :web-images-error="webImagesError"
-          @open-gallery="handleImages"
-          @upload-web-images="handleImageUploadByWebOnly"
-        />
-        <TabFiles
-          v-else-if="activeTab === 'files'"
-          :documents="documents"
-          :documents-loading="documentsLoading"
-          :documents-error="documentsError"
-          :web-documents="webDocuments"
-          :web-documents-loading="webDocumentsLoading"
-          :web-documents-error="webDocumentsError"
-          @open-file-picker="handleFileUpload"
-          @upload-web-files="handleFileUploadByWeb"
-        />
-        <TabDownload
-          v-else-if="activeTab === 'download'"
-          :image-download="imageDownload"
-          :image-loading="imageLoading"
-          :image-error="imageError"
-          :image-download-web="imageDownloadWeb"
-          :image-loading-web="imageLoadingWeb"
-          :image-error-web="imageErrorWeb"
-          :file-download="fileDownload"
-          :file-loading="fileLoading"
-          :file-error="fileError"
-          :file-download-web="fileDownloadWeb"
-          :file-loading-web="fileLoadingWeb"
-          :file-error-web="fileErrorWeb"
-          @download-image="handleDownloadImage"
-          @download-image-web="handleDownloadImageWeb"
-          @download-file="handleDownloadFile"
-          @download-file-web="handleDownloadFileWeb"
-        />
-        <TabContacts
-          v-else-if="activeTab === 'contact'"
-          :contact="contact"
-          :contact-loading="contactLoading"
-          :contact-error="contactError"
-          :web-contact="webContact"
-          :web-contact-loading="webContactLoading"
-          :web-contact-error="webContactError"
-          @open-contact-picker="handleOpenContactPicker"
-          @open-web-contact-picker="handleOpenWebContactPicker"
-        />
-        <TabBiometric
-          v-else-if="activeTab === 'biometric'"
-          :biometric="biometric"
-          :biometric-loading="biometricLoading"
-          :biometric-error="biometricError"
-          :web-biometric="webBiometric"
-          :web-biometric-loading="webBiometricLoading"
-          :web-biometric-error="webBiometricError"
-          @authenticate="handleAuthenticateBiometric"
-          @authenticate-web="handleAuthenticateBiometricWeb"
-        />
+        <RouterView v-slot="{ Component }">
+          <component :is="Component" v-bind="routeProps" />
+        </RouterView>
       </div>
     </main>
   </div>

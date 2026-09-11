@@ -1,55 +1,61 @@
 <script setup lang="ts">
 import { Camera, Image } from "lucide-vue-next";
-import PageHeader from "./PageHeader.vue";
-import CameraCard from "./cards/CameraCard.vue";
+import TabCameraCard from "./TabCameraCard.vue";
 
 defineProps<{
   loadCamera: boolean;
   cameraResponse: SdkDeviceCameraResult | null;
   cameraError: string | null;
+  onOpenCamera: () => void;
   browserCamera: SdkDeviceCameraResult | null;
   browserCameraLoading: boolean;
   browserCameraError: string | null;
-}>();
-
-const emit = defineEmits<{
-  (e: "openCamera"): void;
-  (e: "openBrowserCamera"): void;
+  onOpenBrowserCamera: () => void;
 }>();
 </script>
 
 <template>
-  <div class="min-h-full px-6 py-8 md:px-10 md:py-12">
-    <div class="mx-auto max-w-4xl">
-      <PageHeader
-        :icon="Camera"
-        label="Camera Feature"
-        title="Camera"
-        subtitle="Capture photos and preview them instantly"
-      />
+  <div class="min-h-full p-6 md:p-10 lg:p-14">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10">
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-full text-amber-600 text-xs font-medium mb-4"
+        >
+          <Camera :size="14" />
+          Camera Feature
+        </div>
+        <h1 class="text-3xl font-bold text-slate-800">Camera</h1>
+        <p class="text-slate-400 text-sm mt-2">
+          Capture photos and preview them instantly
+        </p>
+      </div>
 
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <CameraCard
-          title="With SDK"
-          :icon="Camera"
-          accent="brand"
-          :camera="cameraResponse"
-          :is-loading="loadCamera"
-          :error="cameraError"
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <TabCameraCard
           action-label="Open Camera"
-          @action="emit('openCamera')"
-        />
+          :camera="cameraResponse"
+          color="amber"
+          :error="cameraError"
+          :is-loading="loadCamera"
+          :on-action="onOpenCamera"
+          title="WITH SDK"
+        >
+          <template #icon><Camera :size="14" /></template>
+          <template #action-icon><Camera :size="16" /></template>
+        </TabCameraCard>
 
-        <CameraCard
-          title="Without SDK"
-          :icon="Image"
-          accent="neutral"
-          :camera="browserCamera"
-          :is-loading="browserCameraLoading"
-          :error="browserCameraError"
+        <TabCameraCard
           action-label="Capture Photo"
-          @action="emit('openBrowserCamera')"
-        />
+          :camera="browserCamera"
+          color="pink"
+          :error="browserCameraError"
+          :is-loading="browserCameraLoading"
+          :on-action="onOpenBrowserCamera"
+          title="WITHOUT SDK"
+        >
+          <template #icon><Image :size="14" /></template>
+          <template #action-icon><Camera :size="16" /></template>
+        </TabCameraCard>
       </div>
     </div>
   </div>

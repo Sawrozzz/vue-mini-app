@@ -7,33 +7,25 @@ const props = defineProps<{
   cameraResponse: SdkDeviceCameraResult | null;
   cameraError: string | null;
   cameraPermission: SdkDevicePermissionStatus | null;
+  onOpenCamera: () => void;
 }>();
 
-const emit = defineEmits<{ (e: "openCamera"): void }>();
-
-const imageSrc = computed(() => {
-  const res = props.cameraResponse;
-  if (!res) return undefined;
-  if (
-    res.url.startsWith("data:") ||
-    res.url.startsWith("http://") ||
-    res.url.startsWith("https://")
-  ) {
-    return res.url;
-  }
-  return `data:${res.mimeType};base64,${res.url}`;
-});
-
-const rawResponse = computed(() =>
-  JSON.stringify(props.cameraResponse, null, 2),
+const imageSrc = computed(() =>
+  props.cameraResponse?.url.startsWith("data:")
+    ? props.cameraResponse.url
+    : props.cameraResponse?.url.startsWith("http://") ||
+        props.cameraResponse?.url.startsWith("https://")
+      ? props.cameraResponse.url
+      : `data:${props.cameraResponse?.mimeType};base64,${props.cameraResponse?.url}`,
 );
 </script>
 
 <template>
   <button
-    class="btn btn-neutral mt-4"
+    class="rounded border py-2 px-4 cursor-pointer disabled:opacity-50 mt-4"
     :disabled="loadCamera"
-    @click="emit('openCamera')"
+    type="button"
+    @click="onOpenCamera"
   >
     Open Camera
   </button>
@@ -44,48 +36,42 @@ const rawResponse = computed(() =>
 
   <div
     v-if="cameraError && !loadCamera && cameraPermission !== 'granted'"
-    class="alert-error mt-2"
+    class="mt-2 text-sm text-rose-600"
   >
     {{ cameraError }}
   </div>
 
-  <div
-    v-if="!loadCamera && cameraResponse"
-    class="mt-4 rounded-xl border border-line bg-canvas p-4"
-  >
+  <div v-if="!loadCamera && cameraResponse" class="mt-4 rounded-lg border bg-slate-50 p-4">
     <img
-      :src="imageSrc"
       :alt="cameraResponse.fileName"
-      class="mx-auto max-h-80 max-w-full rounded-lg border border-line object-contain"
+      class="mx-auto max-h-80 max-w-full rounded border object-contain"
+      :src="imageSrc"
     />
 
-    <div class="mt-4 flex flex-wrap gap-2">
-      <div class="field">
-        <span class="field-label">File</span>
-        <span class="field-value block">{{ cameraResponse.fileName }}</span>
+    <div class="mt-4 flex flex-wrap gap-3 text-sm">
+      <div class="rounded bg-white border px-3 py-2">
+        <span class="font-medium">File:</span> {{ cameraResponse.fileName }}
       </div>
 
-      <div class="field">
-        <span class="field-label">Type</span>
-        <span class="field-value block">{{ cameraResponse.mimeType }}</span>
+      <div class="rounded bg-white border px-3 py-2">
+        <span class="font-medium">Type:</span> {{ cameraResponse.mimeType }}
       </div>
 
-      <div class="field">
-        <span class="field-label">Size</span>
-        <span class="field-value block">
-          {{ (cameraResponse.byteSize! / 1024).toFixed(2) }} KB
-        </span>
+      <div class="rounded bg-white border px-3 py-2">
+        <span class="font-medium">Size:</span>
+        {{ ((cameraResponse.byteSize ?? 0) / 1024).toFixed(2) }} KB
       </div>
     </div>
 
     <details class="mt-5">
-      <summary class="cursor-pointer text-sm font-medium text-ink-700">
+      <summary class="cursor-pointer font-medium text-slate-700">
         View Raw Response
       </summary>
 
       <pre
-        class="mt-3 max-h-64 overflow-auto rounded-lg border border-line bg-ink-900 p-4 text-xs text-ink-100"
-        >{{ rawResponse }}</pre
+        class="mt-3 max-h-64 overflow-auto rounded-lg border bg-slate-900 p-4 text-xs text-slate-100"
+      >
+{{ JSON.stringify(cameraResponse, null, 2) }}</pre
       >
     </details>
   </div>

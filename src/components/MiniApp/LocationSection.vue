@@ -6,32 +6,32 @@ defineProps<{
   location: SdkDeviceLocationResult | null;
   error: string;
   locationPermission: SdkDevicePermissionStatus | null;
+  onViewLocation: () => void;
 }>();
-
-const emit = defineEmits<{ (e: "viewLocation"): void }>();
 </script>
 
 <template>
   <button
-    class="btn btn-neutral mt-4"
+    class="rounded border py-2 px-4 disabled:cursor-not-allowed disabled:opacity-50 mt-4"
     :disabled="loadLocation"
-    @click="emit('viewLocation')"
+    type="button"
+    @click="onViewLocation"
   >
     Your location
   </button>
 
-  <div v-if="loadLocation" class="mt-2">
+  <div v-if="!!loadLocation" class="mt-2">
     <Loader />
   </div>
 
   <div
     v-if="error && !loadLocation && locationPermission !== 'granted'"
-    class="alert-error mt-2"
+    class="mt-2 text-sm text-rose-600"
   >
     {{ error }}
   </div>
 
-  <div v-if="!loadLocation && location" class="mt-2 text-sm text-ink-600">
+  <div v-if="!loadLocation && location" class="mt-2 text-sm text-slate-600">
     Lat: {{ location.latitude }}, Lng: {{ location.longitude }}, Accuracy:
     {{ location.accuracy }}, Time:
     {{ location?.timestamp ? String(location.timestamp) : "" }}

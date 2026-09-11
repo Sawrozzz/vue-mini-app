@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { RouterView } from "vue-router";
-import PlatformSDKProvider from "./providers/PlatformSDKProvider.vue";
-
-defineProps<{ initialPath?: string }>();
+import ErrorBoundary from "./components/ErrorBoundary.vue";
+import MiniApp from "./components/MiniApp/index.vue";
+import PlatformSDKProvider from "./components/PlatformSDKProvider.vue";
+import "./index.css";
 </script>
 
 <template>
-  <PlatformSDKProvider>
-    <RouterView />
-  </PlatformSDKProvider>
+  <ErrorBoundary>
+    <PlatformSDKProvider>
+      <MiniApp />
+    </PlatformSDKProvider>
+  </ErrorBoundary>
 </template>

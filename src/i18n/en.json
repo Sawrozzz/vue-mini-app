@@ -1,7 +1,7 @@
 {
   "app.title": "Digital ID Wallet",
   "app.greeting": "Welcome, {name}",
-  "home.badge": "Your Testing Playground",
+  "home.badge": "Your Testing Playground (VUE 3)",
   "home.heroTitle": "Welcome to Mini App",
   "home.heroSubtitle": "Your all-in-one testing playground. Explore driving license lookup, AI chat, location services, and camera capture — all in one place.",
   "home.getStarted": "Get Started",

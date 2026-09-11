@@ -1,10 +1,11 @@
 import { inject } from "vue";
-import { SDK_CONTEXT_KEY, type SDKContextValue } from "../context/sdkContext";
+import type { SdkState } from "../plugins/sdk";
+import { SdkKey } from "../plugins/sdk";
 
-export function usePlatformSDK(): SDKContextValue {
-  const ctx = inject(SDK_CONTEXT_KEY, null);
-  if (!ctx) {
+export function usePlatformSDK(): SdkState & { sdk: MiniAppSdk } {
+  const state = inject(SdkKey, null);
+  if (!state?.sdk) {
     throw new Error("usePlatformSDK must be used within PlatformSDKProvider");
   }
-  return ctx;
+  return state as SdkState & { sdk: MiniAppSdk };
 }
